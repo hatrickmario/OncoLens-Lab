@@ -42,27 +42,31 @@
 - [x] 2.1 (suite `evaluate`) `run-ai-eval` con adaptadores falsos: `--suite all` da el mismo
       `data/evaluation/baseline.json` y la misma huella de `test-fake.yaml`; `--suite contextual` con
       `contextual-fake.yaml` sale con 0.
-- [ ] 2.2 (suite `evaluate`) DIFERIDA -> H-1 (corrida base del S7). `evaluate --config
+- [x] 2.2 (suite `evaluate`) DIFERIDA -> H-1 (corrida base del S7). `evaluate --config
       eval/configs/contextual-local.yaml --suite contextual` con los modelos locales de ADR-39; lo corre
       `ai-eval-runner` y el informe queda en `reports/eval/l1d-329-segundo-loop-ac9-reporte.{json,md}`. Ninguna cifra
       se cita antes de ese informe.
-- [ ] 2.3 (exento) DIFERIDA -> H-1 (depende del informe de 2.2). Anotar en el PR, con enlace al informe: las 3 preguntas
+      Conciliado en el cierre del S7 (2026-11-29): informe de la corrida base B en `reports/eval/s7-corrida-base-b/l1d-329-segundo-loop-ac9-reporte.{json,md}` (main 33ae47db, PR #441).
+- [x] 2.3 (exento) DIFERIDA -> H-1 (depende del informe de 2.2). Anotar en el PR, con enlace al informe: las 3 preguntas
       de sinónimos con `supero_umbral` o su causa, y las genéricas sin evidencia. Sin cambiar umbral, sinónimos ni
       valores por defecto. Si alguna queda en `bajo_umbral_con_termino_en_corpus`, se remite al informe de `l1d-334`.
       Se anota la limitación de CTX-C13 (design, «Risks»): su causa puede cambiar en la corrida final por el catálogo
       de `l1d-335` (S-4), no por la recuperación.
+      Conciliado en el cierre del S7 (2026-11-29): anotado en `reports/eval/s7-corrida-base-b/ANALISIS.md` §4 y en el PR de cierre: sinónimos CTX-C12/C13/C14 superan el umbral en mama-completo; en los dos casos de próstata, `termino_ausente_del_corpus` (términos de mama). Genéricas con evidencia: mama 22/22, próstata con grado 9/22, próstata con PSA y HRR 13/22 (meta 18; lo sigue L1D-331 en la corrida final). Ninguna en `bajo_umbral_con_termino_en_corpus`. Limitación de CTX-C13: su causa puede cambiar en la corrida final por el catálogo de l1d-335. Sin cambios de umbral, sinónimos ni valores por defecto.
 
 ## 3. Verificación
 
 - [x] 3.1 Pytest de `tests/evaluation` y la suite de `apps/rag-orchestrator` en verde; `ruff` y `lint-imports`
       limpios; `openspec validate l1d-329-segundo-loop-ac9-reporte --strict`. `contracts:verify-provider` no aplica.
-- [ ] 3.2 TRASLADADA a orquestador, tras CI del PR (entrega 1): CI del PR con 0 checks en fallo, 0 pendientes y 0 alertas antes de pedir el merge.
+- [x] 3.2 TRASLADADA a orquestador, tras CI del PR (entrega 1): CI del PR con 0 checks en fallo, 0 pendientes y 0 alertas antes de pedir el merge.
+      Conciliado en el cierre del S7 (2026-11-29): #428 mergeado el 2026-11-23 con la CI en verde (0/0/0).
 
 ## humano
 
-- [ ] H-1 DIFERIDA -> H-1: en la corrida base del S7 (`[S7 resp. 2]`), con un solo `ollama serve`,
+- [x] H-1 DIFERIDA -> H-1: en la corrida base del S7 (`[S7 resp. 2]`), con un solo `ollama serve`,
   `OLLAMA_CONTEXT_LENGTH=8192` y sin swap, lanzar la medición 2.2 con `ai-eval-runner` y versionar el informe en
   `reports/eval/` (ruta protegida). Bloque literal:
+      Conciliado en el cierre del S7 (2026-11-29): hecho en la corrida base B (ver 2.2).
 
 ```bash
 cd apps/rag-orchestrator && python -m app.evaluation.evaluate \
@@ -70,5 +74,7 @@ cd apps/rag-orchestrator && python -m app.evaluation.evaluate \
   --nombre-archivo l1d-329-segundo-loop-ac9-reporte
 ```
 
-- [ ] H-2 DIFERIDA -> H-2: aprobar con el plan del S7 los casos de la corrida real (`design.md` D5: `mama-completo`,
+- [x] H-2 DIFERIDA -> H-2: aprobar con el plan del S7 los casos de la corrida real (`design.md` D5: `mama-completo`,
   `prostata-con-grado` y, por `l1d-331`, `prostata-con-psa-y-hrr`). El corpus ya está decidido (`[S7 resp. 10]`).
+
+      Conciliado en el cierre del S7 (2026-11-29): casos aprobados con el plan del S7 (`S7-plan.md`, confirmación 6: mama-completo, prostata-con-grado, prostata-con-psa-y-hrr).
