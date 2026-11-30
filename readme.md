@@ -1,6 +1,6 @@
 ## Índice
 
-**[Estado actual (Demo 6): alcance, video, instalación y Post-MVP](#estado-actual-demo-6-cierre-del-sprint-6)**
+**[Estado actual (Demo 6): alcance, video, instalación y Post-MVP](#estado-actual-demo-6-cierre-del-sprint-6)** · **[Arranque desde cero](docs/demo/arranque-desde-cero.md)**
 
 0. [Ficha del proyecto](#0-ficha-del-proyecto)
 1. [Descripción general del producto](#1-descripción-general-del-producto)
@@ -80,16 +80,28 @@ Un turno de evidencia: `clinical-api` desidentifica y enruta al grafo de `rag-or
 
 Prerrequisitos: macOS en Apple Silicon (referencia: MacBook Pro M5 de 32 GB), Docker, Node 22 y Python 3.13 (versiones en `.nvmrc` y `.python-version`), y [Ollama](https://ollama.com) instalado nativo (**fuera de Docker**: Docker en macOS no expone la GPU).
 
+> 📘 **Guía completa:** [`docs/demo/arranque-desde-cero.md`](docs/demo/arranque-desde-cero.md). Incluye requisitos, cómo comprobar si ya existen los modelos, el corpus y el seed antes de descargar o regenerar, las claves de acceso y los usuarios, y preguntas de ejemplo por paciente sintético.
+
 ```bash
 git clone https://github.com/hatrickmario/OncoLens-Lab.git
 cd OncoLens-Lab
+bash scripts/setup-secrets.sh                # secretos y certificados (idempotente; levantar.sh también lo llama)
 # Cierra la app de Ollama (o usa OLLAMA_PUERTO=11435 para no tocarla)
-bash scripts/demo/levantar.sh
+bash scripts/demo/levantar.sh                # añade --descargar-modelos si faltan modelos
+bash scripts/demo/apagar.sh                  # --borrar-datos elimina también los volúmenes (no se puede deshacer)
 ```
 
-`levantar.sh` es idempotente y hace todo: valida requisitos, genera los secretos locales (`scripts/setup-secrets.sh`, que se escriben en `infra/docker/secrets/`, ignorado por git), prepara los modelos de embeddings, *reranker* y NLI en `~/adr39-modelos` (los exporta con `scripts/demo/exportar-modelos.py`, unos 7 GB, y pide confirmación antes de descargar), descarga el LLM `gemma4:26b-a4b-it-q4_K_M` en Ollama (~17 GB), construye y levanta Compose, aplica las migraciones, siembra 14 pacientes sintéticos, carga el corpus y verifica los conteos.
+`levantar.sh` es idempotente y valida antes de descargar:
 
-Al terminar imprime la dirección y los usuarios sintéticos: **http://127.0.0.1:3000/login**, médico `doc1@test.local` y administrador `admin@test.local`. Las contraseñas están en `infra/docker/secrets/seed_doctor_password` y `seed_admin_password`. Para apagar: `scripts/demo/apagar.sh` (`--borrar-datos` elimina también los volúmenes). La primera consulta tarda más porque carga el modelo en memoria. Guías de demo en `docs/demo/`.
+1. Comprueba Docker y avisa si quedan restos de una instalación anterior (pide confirmación, o `--continuar`).
+2. Comprueba los pesos de _embeddings_, _reranker_ y NLI en `~/adr39-modelos` (`MODEL_HOST_DIR`). Si faltan, los exporta con `scripts/demo/exportar-modelos.py` (~7 GB), que escribe sus SHA-256 en `modelos.env`; `rag-orchestrator` los verifica al arrancar.
+3. Comprueba el LLM `gemma4:26b-a4b-it-q4_K_M` en `ollama list` y, si falta, lo descarga (~17 GB). Las dos descargas piden confirmación.
+4. Genera los secretos locales (`scripts/setup-secrets.sh`, en `infra/docker/secrets/`, ignorado por git).
+5. Construye y levanta Compose, crea la colección de Milvus, aplica las migraciones y siembra 14 pacientes sintéticos.
+6. Carga el corpus de 53 documentos públicos (`data/raw/s3/manifest.yaml`), la población verificada y los pesos _sparse_.
+7. Verifica los conteos del seed y del corpus.
+
+Al terminar imprime la dirección y los usuarios sintéticos: **http://127.0.0.1:3000/login**, médico `doc1@test.local` y administrador `admin@test.local`. Las contraseñas están en `infra/docker/secrets/seed_doctor_password` y `seed_admin_password`. Los usuarios nuevos se crean con la CLI `oncolens users create` dentro del contenedor de `clinical-api`, con la contraseña por `stdin`. La primera consulta tarda más porque carga el modelo en memoria. Guías de demo en `docs/demo/`.
 
 ### Seguridad: sin secretos en el repositorio
 
